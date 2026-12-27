@@ -1,0 +1,31 @@
+{
+  "name": "nestlancer-ui-admin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Nestlancer operator / admin console — fixture-driven React prototype for all 25 console families (F01–F25). Teal operator design system, no live API yet (data-adapter seam).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5174",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4174",
+    "typecheck": "tsc --noEmit",
+    "validate": "node scripts/validate-handoff.mjs",
+    "validate:design": "node scripts/validate-handoff.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

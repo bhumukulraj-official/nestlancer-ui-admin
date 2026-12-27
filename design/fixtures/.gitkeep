@@ -1,0 +1,4 @@
+# Admin fixture data lands here in the build step:
+#   admin-demo.json        — synthetic operator-console dataset (from the admin seed)
+#   admin-demo.schema.json — JSON Schema for the snapshot
+# See docs/BUILD-BRIEF.md §2.

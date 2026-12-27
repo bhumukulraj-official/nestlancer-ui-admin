@@ -1,0 +1,53 @@
+{
+  "$comment": "Target routes and API basis for the Nestlancer operator console. 25 families F01-F25. Mirrors ui-designing-admin-dashboard/admin-portal-lab families and the gateway admin route inventory (gateway/src/modules/admin/admin.controller.ts). Fixture-first; every page maps to real endpoints or is explicitly demo-only.",
+  "shell": {
+    "sidebarSections": ["Operations", "Content", "System"],
+    "nav": [
+      { "section": "Operations", "label": "Dashboard", "to": "/dashboard", "family": "F02" },
+      { "section": "Operations", "label": "Pipelines", "to": "/pipeline", "family": "F04" },
+      { "section": "Operations", "label": "Inquiries", "to": "/contact", "family": "F06" },
+      { "section": "Operations", "label": "Notifications", "to": "/notifications", "family": "F07" },
+      { "section": "Operations", "label": "Requests", "to": "/requests", "family": "F08" },
+      { "section": "Operations", "label": "Quotes", "to": "/quotes", "family": "F09" },
+      { "section": "Operations", "label": "Projects", "to": "/projects", "family": "F11" },
+      { "section": "Operations", "label": "Payments", "to": "/payments", "family": "F13" },
+      { "section": "Operations", "label": "Users", "to": "/users", "family": "F15" },
+      { "section": "Operations", "label": "Messages", "to": "/messages", "family": "F17" },
+      { "section": "Operations", "label": "Moderation", "to": "/moderation", "family": "F19" },
+      { "section": "Operations", "label": "Analytics", "to": "/analytics", "family": "F20" },
+      { "section": "Content", "label": "Blog", "to": "/content", "family": "F21" },
+      { "section": "Content", "label": "Portfolio", "to": "/portfolio", "family": "F22" },
+      { "section": "Content", "label": "Media Library", "to": "/media", "family": "F23" },
+      { "section": "System", "label": "System Config", "to": "/system", "family": "F24" },
+      { "section": "System", "label": "Webhooks", "to": "/integrations", "family": "F25" },
+      { "section": "System", "label": "Audit Logs", "to": "/audit", "family": "F25" }
+    ]
+  },
+  "families": [
+    { "id": "F01", "title": "Operator sign-in", "route": "/login", "api": ["POST /api/v1/auth/login"], "notes": "Standalone auth door, no sidebar. Reason-required, audit note." },
+    { "id": "F02", "title": "Dashboard / command center", "route": "/dashboard", "api": ["GET /api/v1/admin/dashboard/overview", "GET /api/v1/admin/dashboard/activity", "GET /api/v1/admin/dashboard/alerts"], "notes": "Owns the shell: sidebar + 52px header + breadcrumb + ⌘K + theme + bells + operator menu. 7d/30d/90d/1y tabs." },
+    { "id": "F03", "title": "Global search / command palette", "route": "overlay", "api": ["GET /api/v1/admin/users/search"], "notes": "⌘K; operator-complete actions; jump to queue/user." },
+    { "id": "F04", "title": "Pipelines / stage hub", "route": "/pipeline", "api": ["GET /api/v1/admin/requests/stats", "GET /api/v1/admin/quotes/stats", "GET /api/v1/admin/projects/stats"], "notes": "Tabs: Stage pipeline / User hub / Project hub." },
+    { "id": "F05", "title": "Pipeline hubs (user + project)", "route": ["/pipeline/users", "/pipeline/projects"], "api": ["GET /api/v1/admin/users", "GET /api/v1/admin/projects"], "notes": "Record context: what/why/next actor/related work." },
+    { "id": "F06", "title": "Contact / inquiries triage", "route": "/contact", "api": ["GET /api/v1/admin/contact", "PATCH /api/v1/admin/contact/:id/status", "POST /api/v1/admin/contact/:id/respond"], "notes": "Filter states: all/new/read/responded/spam/archived. Rows open reply." },
+    { "id": "F07", "title": "Notifications center + ops", "route": "/notifications", "api": ["GET /api/v1/admin/notifications", "POST /api/v1/admin/notifications/send", "POST /api/v1/admin/notifications/broadcast", "GET /api/v1/admin/notifications/delivery-report"], "notes": "Tabs: My notifications / Send / Broadcast / Segment / Delivery report / Platform log." },
+    { "id": "F08", "title": "Requests triage", "route": "/requests", "api": ["GET /api/v1/admin/requests", "GET /api/v1/admin/requests/stats", "GET /api/v1/admin/requests/capacity", "PATCH /api/v1/admin/requests/:id/status", "POST /api/v1/admin/requests/:id/assign"], "notes": "Bulk bar, keyboard triage, saved views, SLA/age badges, next-item loop, capacity card." },
+    { "id": "F09", "title": "Quotes list", "route": "/quotes", "api": ["GET /api/v1/admin/quotes", "GET /api/v1/admin/quotes/stats"], "notes": "Dense table; revised badge; expiring filter." },
+    { "id": "F10", "title": "Quote details + builder", "route": "/quotes/:id", "api": ["GET /api/v1/admin/quotes/:id", "PATCH /api/v1/admin/quotes/:id", "POST /api/v1/admin/quotes/:id/send", "GET /api/v1/admin/quotes/line-item-library", "GET /api/v1/admin/quotes/payment-schedule-presets"], "notes": "Scope / Pricing / Terms stepper + line-item library; duplicate-phase honesty." },
+    { "id": "F11", "title": "Projects list (outage family)", "route": "/projects", "api": ["GET /api/v1/admin/projects", "GET /api/v1/admin/projects/stats"], "notes": "Degraded-first: loading / settled / failure-reasons. Must ship degraded banner (A11)." },
+    { "id": "F12", "title": "Project details + delivery", "route": "/projects/:id", "api": ["GET /api/v1/admin/projects/:id", "PATCH /api/v1/admin/projects/:id/status", "GET /api/v1/admin/projects/:id/deliverables", "POST /api/v1/admin/projects/:projectId/milestones", "GET /api/v1/admin/progress/projects/:projectId"], "notes": "Delivery UI built from screenshots + projects/progress specs; degraded states." },
+    { "id": "F13", "title": "Payments / money ops", "route": "/payments", "api": ["GET /api/v1/admin/payments", "GET /api/v1/admin/payments/milestones", "GET /api/v1/admin/payments/disputes", "POST /api/v1/admin/payments/:id/refund", "GET /api/v1/admin/payments/reconciliation"], "notes": "Tabs: By project / All transactions / Awaiting verification / Disputes / Reconciliation." },
+    { "id": "F14", "title": "Settlement accounts + company legal", "route": ["/payments/accounts", "/payments/company-legal"], "api": ["GET /api/v1/admin/payments/accounts", "POST /api/v1/admin/payments/accounts", "GET /api/v1/admin/payments/company-legal"], "notes": "Form craft; settlement transparency." },
+    { "id": "F15", "title": "Users directory", "route": "/users", "api": ["GET /api/v1/admin/users", "GET /api/v1/admin/users/search", "GET /api/v1/admin/users/security-stats"], "notes": "Search + filters + pagination + totals + row actions." },
+    { "id": "F16", "title": "User details + safety dialogs", "route": "/users/:id", "api": ["GET /api/v1/admin/users/:userId", "PATCH /api/v1/admin/users/:userId/role", "PATCH /api/v1/admin/users/:userId/status", "POST /api/v1/admin/users/:userId/impersonate", "GET /api/v1/admin/users/:userId/sessions"], "notes": "Access management / Administrative actions / Active sessions / Activity log / Operator notes; pipeline tabs; reason-required safety dialogs." },
+    { "id": "F17", "title": "Messages home + inbox + new", "route": "/messages", "api": ["GET /api/v1/admin/messages", "GET /api/v1/admin/messages/conversations", "GET /api/v1/admin/messages/stats"], "notes": "Overview, inbox, new direct; group-new is a captured 404." },
+    { "id": "F18", "title": "Messages thread", "route": "/messages/thread/:id", "api": ["GET /api/v1/admin/messages/project/:projectId", "POST /api/v1/admin/messages/projects/:projectId/system"], "notes": "Reply / edit / mark-read; members panel." },
+    { "id": "F19", "title": "Moderation queue", "route": "/moderation", "api": ["GET /api/v1/admin/messages/flagged", "POST /api/v1/admin/messages/flagged/:id/dismiss", "POST /api/v1/admin/messages/flagged/:id/escalate"], "notes": "Queue / history; 10s local undo; distinct Dismiss/Escalate/Remove/Restore." },
+    { "id": "F20", "title": "Analytics hub", "route": "/analytics", "api": ["GET /api/v1/admin/dashboard/revenue", "GET /api/v1/admin/dashboard/users", "GET /api/v1/admin/dashboard/projects"], "notes": "Tabs Revenue / Users / Projects / Requests + 7d/30d/90d/1y; labelled charts; CSV export." },
+    { "id": "F21", "title": "Content / blog + editor", "route": "/content", "api": ["GET /api/v1/admin/posts", "GET /api/v1/admin/blog/analytics", "POST /api/v1/admin/posts/:id/publish", "GET /api/v1/admin/comments"], "notes": "Tabs Posts / Comments / Pending / Reported / Analytics / Taxonomy; Write/Split/Preview editor." },
+    { "id": "F22", "title": "Portfolio studio", "route": "/portfolio", "api": ["GET /api/v1/admin/portfolio", "POST /api/v1/admin/portfolio", "GET /api/v1/admin/portfolio/analytics", "PATCH /api/v1/admin/portfolio/:id"], "notes": "Items / Categories / Analytics; full-window editor." },
+    { "id": "F23", "title": "Media library", "route": "/media", "api": ["GET /api/v1/admin/media", "GET /api/v1/admin/media/analytics"], "notes": "Storage / Quarantine / Analytics; type+source filters; preview; quarantine reason + restore." },
+    { "id": "F24", "title": "System configuration", "route": "/system", "api": ["GET /api/v1/admin/system/config", "PATCH /api/v1/admin/system/config", "GET /api/v1/admin/system/features", "GET /api/v1/admin/system/jobs", "GET /api/v1/admin/system/email-templates", "GET /api/v1/admin/system/logs"], "notes": "Tabs Health / Config / Features / Jobs / Templates / Operations; operator profile." },
+    { "id": "F25", "title": "Integrations + audit logs", "route": ["/integrations", "/audit"], "api": ["GET /api/v1/admin/webhooks", "POST /api/v1/admin/webhooks", "GET /api/v1/admin/webhooks/:id/deliveries", "GET /api/v1/admin/audit", "GET /api/v1/admin/audit/stats"], "notes": "Webhooks + add form; audit + filters + row detail." }
+  ]
+}
