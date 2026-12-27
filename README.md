@@ -43,7 +43,10 @@ nestlancer-ui-admin/
     tokens.json           # machine-readable tokens
     screen-manifest.json  # 25 families + routes + API basis + sidebar nav
     fixtures/             # admin fixture data (added in the build step)
-    refs/                 # reference captures / notes
+    refs/                 # BUNDLED reference bundle — see design/refs/README.md
+                          #   119 console screenshots (.webp + .png), 194 DOM snapshots,
+                          #   18 Swagger specs (540 paths), design lab (25 families),
+                          #   research report, demo seed payloads, client contrast set
   docs/
     ANALYSIS.md           # cross-repo analysis (also at workspace root)
     DESIGN-SYSTEM.md      # locked tokens, type, components, states

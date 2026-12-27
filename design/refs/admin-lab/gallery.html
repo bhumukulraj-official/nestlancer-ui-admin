@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Nestlancer Admin Portal Lab &mdash; Gallery
+  </title>
+  <script>
+   (function(){try{
+  var q=new URLSearchParams(location.search).get('theme');
+  var t=q||localStorage.getItem('nl-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  if(t==='dark')document.documentElement.classList.add('dark');
+}catch(e){}})();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2232%22%20height=%2232%22%20viewBox=%220%200%2032%2032%22%20fill=%22none%22%3E%3Crect%20x=%221%22%20y=%221%22%20width=%2230%22%20height=%2230%22%20rx=%228%22%20fill=%22%23465fff%22/%3E%3Cpath%20d=%22M9%2023V9l8%209.2V9%22%20stroke=%22%23ffffff%22%20stroke-width=%222.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20fill=%22none%22/%3E%3Cpath%20d=%22M21%2023V9%22%20stroke=%22%23ffffff%22%20stroke-width=%222.6%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%3C/svg%3E" type="image/svg+xml">
+  <style>
+/* inlined from shared/tokens.css */
+:root{
+  /* Neutrals (cool-gray, from live admin) */
+  --background:#f4f6f9; --card:#ffffff; --muted:#eef2f6; --border:#dfe6ee;
+  --foreground:#1a2433; --muted-foreground:#54657a;
+  /* Brand — ONE teal ramp (live --primary 168 82% 26% ≈ #0c7963) */
+  --brand-50:#ecfdf5; --brand-100:#d1fae5; --brand-200:#a7f3d0;
+  --brand-500:#14a07c; --brand-600:#0c7963; --brand-700:#0a5f4e; --brand-800:#084c3f;
+  --primary:var(--brand-600); --primary-hover:var(--brand-700); --primary-active:var(--brand-800);
+  --primary-tint:#e6f4ef; --ring:var(--brand-600);
+  /* Sidebar + header (measured) */
+  --sidebar-bg:#f3f4f7; --sidebar-active:rgba(12,121,99,.10); --sidebar-section:#59616e;
+  /* Status — bg tint + darkened AA text + border (FIX C3) */
+  --status-success-bg:#e5f6ec; --status-success-text:#166534; --status-success-border:#86c9a3;
+  --status-warning-bg:#fdf3e0; --status-warning-text:#7a5200; --status-warning-border:#e8c477;
+  --status-error-bg:#fdecec;   --status-error-text:#b42318;   --status-error-border:#f0a8a0;
+  --status-info-bg:#e6f4fd;    --status-info-text:#0c5d8a;    --status-info-border:#8fcbe8;
+  --status-purple-bg:#f1e8fd;  --status-purple-text:#5b21b6;  --status-purple-border:#c4a8ef;
+  --status-neutral-bg:#eef2f6; --status-neutral-text:#3f4c5e; --status-neutral-border:#c3cedb;
+  /* Shape + type */
+  --radius-sm:4px; --radius-md:6px; --radius-lg:8px; --radius-xl:20px;
+  --shadow-xs:0 1px 2px rgba(26,36,51,.06); --shadow-sm:0 4px 14px rgba(26,36,51,.08);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace;
+  --sidebar:232px; --header:52px; --content:1440px;
+  --duration-fast:150ms; --duration-normal:280ms; --duration-slow:500ms;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+.dark{
+  --background:#0b1220; --card:#101a2c; --muted:#152238; --border:#22334c;
+  --foreground:#e8eef4; --muted-foreground:#9fb0c3;
+  --sidebar-bg:#0d1526; --sidebar-active:rgba(20,160,124,.16);
+  --primary:#14a07c; --primary-hover:#1abc8f;
+  --status-success-text:#4ade80; --status-warning-text:#fbbf24;
+  --status-error-text:#f87171; --status-info-text:#38bdf8;
+  --status-purple-text:#c084fc; --status-neutral-text:#9fb0c3;
+  /* status BGs in dark: 12–16% tint of the hue over --card — same formula every variant */
+  --shadow-xs:0 1px 2px rgba(0,0,0,.4); --shadow-sm:0 8px 28px rgba(0,0,0,.45);
+}
+
+</style>
+  <style>
+/* inlined from shared/base.css */
+/* admin-portal-lab shared base — reset + primitives ONLY (create-if-missing; never fork) */
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  font-size:14px; line-height:1.5;
+  background:var(--background); color:var(--foreground);
+  min-height:100vh;
+}
+img,svg{display:block; max-width:100%}
+button,input{font:inherit; color:inherit}
+a{color:var(--primary); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ring); outline-offset:2px; border-radius:var(--radius-sm)}
+::selection{background:var(--brand-200); color:var(--brand-800)}
+
+/* primitives */
+.skip-link{
+  position:absolute; left:12px; top:-48px; z-index:100;
+  background:var(--card); color:var(--primary);
+  border:1px solid var(--border); border-radius:var(--radius-md);
+  padding:8px 14px; font-size:13px; font-weight:600;
+  transition:top var(--duration-fast) ease;
+}
+.skip-link:focus-visible{top:12px; text-decoration:none}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:40px; padding:0 18px;
+  border-radius:var(--radius-md); border:1px solid transparent;
+  font-size:14px; font-weight:600; cursor:pointer;
+  transition:background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease, opacity var(--duration-fast) ease;
+}
+.btn-primary{background:var(--primary); color:#fff}
+.btn-primary:hover{background:var(--primary-hover); text-decoration:none}
+.btn-primary:active{background:var(--primary-active)}
+.btn-primary:disabled{opacity:.6; cursor:not-allowed}
+.btn-secondary{background:var(--card); color:var(--foreground); border-color:var(--border)}
+.btn-secondary:hover{background:var(--muted); text-decoration:none}
+.btn-ghost{background:transparent; color:var(--muted-foreground); border-color:transparent}
+.btn-ghost:hover{background:var(--muted); color:var(--foreground); text-decoration:none}
+.btn-block{width:100%}
+
+.field{display:flex; flex-direction:column; gap:6px}
+.field > label{font-size:13px; font-weight:600; color:var(--foreground)}
+.field .hint{font-size:12px; color:var(--muted-foreground)}
+.input, .field input[type="email"], .field input[type="password"], .field input[type="text"], .field input[type="tel"]{
+  width:100%; min-height:40px; padding:0 12px;
+  background:var(--card); color:var(--foreground);
+  border:1px solid var(--border); border-radius:var(--radius-md);
+  font-size:14px;
+  transition:border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.input::placeholder{color:var(--muted-foreground); opacity:.75}
+.input:hover{border-color:var(--muted-foreground)}
+.input:focus{border-color:var(--ring); box-shadow:0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent)}
+.input[aria-invalid="true"]{border-color:var(--status-error-text); box-shadow:0 0 0 3px color-mix(in srgb, var(--status-error-text) 18%, transparent)}
+.field-error{font-size:12px; color:var(--status-error-text); display:flex; gap:6px; align-items:flex-start}
+
+/* status badge — icon + colour + text, never colour alone (C3, AA text) */
+.badge{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:2px 10px; border-radius:999px;
+  font-size:12px; font-weight:600; border:1px solid;
+  white-space:nowrap;
+}
+.badge svg{width:12px; height:12px; flex:none}
+.badge-success{background:var(--status-success-bg); color:var(--status-success-text); border-color:var(--status-success-border)}
+.badge-warning{background:var(--status-warning-bg); color:var(--status-warning-text); border-color:var(--status-warning-border)}
+.badge-error{background:var(--status-error-bg); color:var(--status-error-text); border-color:var(--status-error-border)}
+.badge-info{background:var(--status-info-bg); color:var(--status-info-text); border-color:var(--status-info-border)}
+.badge-purple{background:var(--status-purple-bg); color:var(--status-purple-text); border-color:var(--status-purple-border)}
+.badge-neutral{background:var(--status-neutral-bg); color:var(--status-neutral-text); border-color:var(--status-neutral-border)}
+
+/* inline notice (alerts) */
+.notice{
+  display:flex; gap:10px; align-items:flex-start;
+  padding:12px 14px; border-radius:var(--radius-md); border:1px solid;
+  font-size:13px;
+}
+.notice svg{width:16px; height:16px; flex:none; margin-top:1px}
+.notice-error{background:var(--status-error-bg); color:var(--status-error-text); border-color:var(--status-error-border)}
+.notice-warning{background:var(--status-warning-bg); color:var(--status-warning-text); border-color:var(--status-warning-border)}
+.notice-info{background:var(--status-info-bg); color:var(--status-info-text); border-color:var(--status-info-border)}
+.notice-neutral{background:var(--status-neutral-bg); color:var(--status-neutral-text); border-color:var(--status-neutral-border)}
+
+.mono{font-family:var(--mono); font-size:.92em}
+.card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-xs)}
+.visually-hidden{position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+/* theme-aware logo pair (client-lab assets, 2026-11-01): light-ink artwork on light surfaces, white artwork on dark */
+img.logo-for-light{display:inline-block; vertical-align:middle}
+img.logo-for-dark{display:none; vertical-align:middle}
+.dark img.logo-for-light{display:none}
+.dark img.logo-for-dark{display:inline-block}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
+}
+
+</style>
+  <style>
+   .wrap{max-width:var(--content); margin:0 auto; padding:28px 20px 60px}
+.top{display:flex; align-items:center; gap:12px; margin-bottom:8px}
+.top img{width:30px; height:31px}
+.top h1{font-size:26px; font-weight:800; letter-spacing:-.02em}
+.top .tag{font-size:11px; font-weight:600; color:var(--muted-foreground); border:1px solid var(--border); border-radius:999px; padding:2px 8px}
+.lede{font-size:13px; color:var(--muted-foreground); max-width:70ch; margin-bottom:26px}
+.fam{margin-bottom:30px}
+.fam h2{font-size:17px; font-weight:800; margin-bottom:4px}
+.fam .scope{font-size:12px; color:var(--muted-foreground); margin-bottom:12px}
+.vgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px}
+.vlink{
+  display:flex; flex-direction:column; gap:4px; padding:14px;
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+  color:var(--foreground); text-decoration:none; box-shadow:var(--shadow-xs);
+  transition:border-color var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+.vlink:hover{border-color:var(--ring); transform:translateY(-2px); text-decoration:none}
+.vlink .v{font-weight:700; font-size:14px; color:var(--primary)}
+.vlink .d{font-size:12px; color:var(--muted-foreground)}
+.icon-btn{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:var(--radius-md); border:1px solid var(--border); background:var(--card); color:var(--muted-foreground); cursor:pointer}
+.icon-btn:hover{background:var(--muted); color:var(--foreground)}
+.icon-btn svg{width:17px; height:17px}
+.head{display:flex; align-items:center; gap:12px}
+.head .spacer{flex:1}
+.hidden{display:none!important}
+  </style>
+ </head>
+ <body>
+  <a class="skip-link" href="#main-content">
+   Skip to content
+  </a>
+  <main class="wrap" id="main-content">
+   <div class="head">
+    <div class="top">
+     <img alt="Nestlancer logo" class="logo-for-light" height="31" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20version=%221.0%22%20viewBox=%220%200%20535%20544%22%20preserveAspectRatio=%22xMidYMid%20meet%22%3E%3Cg%20transform=%22translate(0.000000,544.000000)%20scale(0.100000,-0.100000)%22%20fill=%22%23272A7A%22%20stroke=%22none%22%3E%3Cpath%20d=%22M1030%205214%20c0%20-22%209%20-90%2020%20-150%2076%20-423%20317%20-748%20765%20-1031%20162%20-102%20397%20-215%20732%20-353%20529%20-218%20785%20-361%20984%20-548%20223%20-210%20310%20-380%20310%20-607%201%20-95%20-6%20-137%20-33%20-225%20-30%20-95%20-81%20-188%20-146%20-265%20-31%20-37%20-66%20-79%20-76%20-93%20l-19%20-24%2024%207%20c64%2019%20177%2069%20240%20105%20267%20157%20465%20421%20720%20962%20141%20299%20181%20369%20252%20440%2095%2094%20234%20147%20385%20148%2034%200%2062%204%2062%209%200%2018%20-66%20106%20-101%20133%20-49%2040%20-162%2078%20-229%2078%20-55%200%20-56%201%20-68%2034%20-7%2019%20-33%2058%20-59%2086%20-120%20133%20-273%20157%20-498%2075%20-121%20-44%20-196%20-63%20-257%20-67%20-27%20-2%20-48%20-5%20-48%20-8%200%20-2%2035%20-39%2077%20-82%20l77%20-77%20-37%20-53%20c-83%20-120%20-260%20-298%20-297%20-298%20-8%200%20-80%2048%20-160%20106%20-331%20241%20-468%20312%20-1180%20612%20-216%2091%20-347%20155%20-500%20243%20-123%2070%20-322%20200%20-410%20267%20-202%20152%20-386%20358%20-494%20552%20l-36%2065%200%20-41z%22%20fill=%22%23272A7A%22%20/%3E%3Cpath%20d=%22M580%204703%20c0%20-11%207%20-60%2015%20-109%2085%20-498%20494%20-959%201080%20-1216%20167%20-74%20294%20-118%20590%20-208%20827%20-249%201084%20-366%201313%20-597%2050%20-52%2092%20-93%2092%20-91%200%2017%20-45%20159%20-65%20204%20-100%20225%20-349%20457%20-664%20618%20-132%2067%20-310%20137%20-658%20260%20-498%20175%20-743%20287%20-1002%20456%20-299%20195%20-479%20368%20-642%20614%20-37%2056%20-59%2082%20-59%2069z%22%20fill=%22%23272A7A%22%20/%3E%3Cpath%20d=%22M310%203913%20c0%20-18%2046%20-141%2086%20-229%20107%20-235%20306%20-445%20564%20-596%20259%20-152%20575%20-257%201080%20-358%20506%20-102%20853%20-221%201015%20-350%2021%20-17%2040%20-28%2042%20-26%207%207%20-81%20136%20-141%20208%20-95%20114%20-226%20213%20-395%20298%20-168%2084%20-349%20142%20-776%20249%20-326%2082%20-575%20168%20-800%20276%20-241%20116%20-493%20312%20-642%20500%20-18%2022%20-32%2035%20-33%2028z%22%20fill=%22%23272A7A%22%20/%3E%3Cpath%20d=%22M820%202214%20c0%20-28%2056%20-212%2095%20-312%20186%20-474%20488%20-843%20930%20-1134%20286%20-189%20613%20-318%20975%20-384%20121%20-22%20542%20-26%20665%20-6%20563%2093%201113%20388%201472%20791%20139%20156%20335%20432%20319%20449%20-4%203%20-21%20-8%20-39%20-25%20-60%20-57%20-222%20-177%20-332%20-247%20-198%20-125%20-416%20-219%20-650%20-279%20-243%20-62%20-333%20-72%20-660%20-72%20-314%201%20-397%209%20-675%2066%20-421%2085%20-840%20237%20-1156%20419%20-306%20176%20-560%20367%20-796%20599%20-82%2079%20-148%20140%20-148%20135z%20m1103%20-1120%20c268%20-152%20640%20-284%201022%20-365%20l90%20-19%20-145%204%20c-233%208%20-478%2062%20-674%20151%20-119%2053%20-312%20179%20-443%20289%20-120%2099%20-129%20114%20-31%2050%2046%20-31%20127%20-80%20181%20-110z%22%20fill=%22%23272A7A%22%20/%3E%3Cpath%20d=%22M4633%202142%20c-155%20-124%20-549%20-308%20-844%20-393%20-304%20-87%20-711%20-138%20-1004%20-126%20-446%2020%20-1008%20144%20-1404%20311%20-47%2020%20-86%2034%20-88%2032%20-4%20-4%20182%20-143%20272%20-203%20269%20-180%20605%20-342%20845%20-407%20497%20-135%20982%20-84%201475%20153%20270%20130%20500%20309%20714%20556%20124%20143%20128%20152%2034%2077z%22%20fill=%22%23272A7A%22%20/%3E%3C/g%3E%3C/svg%3E" width="30"/>
+     <img alt="Nestlancer logo" class="logo-for-dark" height="31" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20version=%221.0%22%20viewBox=%220%200%20535%20544%22%20preserveAspectRatio=%22xMidYMid%20meet%22%3E%3Cg%20transform=%22translate(0.000000,544.000000)%20scale(0.100000,-0.100000)%22%20fill=%22%23ffffff%22%20stroke=%22none%22%3E%3Cpath%20d=%22M1030%205214%20c0%20-22%209%20-90%2020%20-150%2076%20-423%20317%20-748%20765%20-1031%20162%20-102%20397%20-215%20732%20-353%20529%20-218%20785%20-361%20984%20-548%20223%20-210%20310%20-380%20310%20-607%201%20-95%20-6%20-137%20-33%20-225%20-30%20-95%20-81%20-188%20-146%20-265%20-31%20-37%20-66%20-79%20-76%20-93%20l-19%20-24%2024%207%20c64%2019%20177%2069%20240%20105%20267%20157%20465%20421%20720%20962%20141%20299%20181%20369%20252%20440%2095%2094%20234%20147%20385%20148%2034%200%2062%204%2062%209%200%2018%20-66%20106%20-101%20133%20-49%2040%20-162%2078%20-229%2078%20-55%200%20-56%201%20-68%2034%20-7%2019%20-33%2058%20-59%2086%20-120%20133%20-273%20157%20-498%2075%20-121%20-44%20-196%20-63%20-257%20-67%20-27%20-2%20-48%20-5%20-48%20-8%200%20-2%2035%20-39%2077%20-82%20l77%20-77%20-37%20-53%20c-83%20-120%20-260%20-298%20-297%20-298%20-8%200%20-80%2048%20-160%20106%20-331%20241%20-468%20312%20-1180%20612%20-216%2091%20-347%20155%20-500%20243%20-123%2070%20-322%20200%20-410%20267%20-202%20152%20-386%20358%20-494%20552%20l-36%2065%200%20-41z%22%20fill=%22%23FFFFFF%22%20/%3E%3Cpath%20d=%22M580%204703%20c0%20-11%207%20-60%2015%20-109%2085%20-498%20494%20-959%201080%20-1216%20167%20-74%20294%20-118%20590%20-208%20827%20-249%201084%20-366%201313%20-597%2050%20-52%2092%20-93%2092%20-91%200%2017%20-45%20159%20-65%20204%20-100%20225%20-349%20457%20-664%20618%20-132%2067%20-310%20137%20-658%20260%20-498%20175%20-743%20287%20-1002%20456%20-299%20195%20-479%20368%20-642%20614%20-37%2056%20-59%2082%20-59%2069z%22%20fill=%22%23FFFFFF%22%20/%3E%3Cpath%20d=%22M310%203913%20c0%20-18%2046%20-141%2086%20-229%20107%20-235%20306%20-445%20564%20-596%20259%20-152%20575%20-257%201080%20-358%20506%20-102%20853%20-221%201015%20-350%2021%20-17%2040%20-28%2042%20-26%207%207%20-81%20136%20-141%20208%20-95%20114%20-226%20213%20-395%20298%20-168%2084%20-349%20142%20-776%20249%20-326%2082%20-575%20168%20-800%20276%20-241%20116%20-493%20312%20-642%20500%20-18%2022%20-32%2035%20-33%2028z%22%20fill=%22%23FFFFFF%22%20/%3E%3Cpath%20d=%22M820%202214%20c0%20-28%2056%20-212%2095%20-312%20186%20-474%20488%20-843%20930%20-1134%20286%20-189%20613%20-318%20975%20-384%20121%20-22%20542%20-26%20665%20-6%20563%2093%201113%20388%201472%20791%20139%20156%20335%20432%20319%20449%20-4%203%20-21%20-8%20-39%20-25%20-60%20-57%20-222%20-177%20-332%20-247%20-198%20-125%20-416%20-219%20-650%20-279%20-243%20-62%20-333%20-72%20-660%20-72%20-314%201%20-397%209%20-675%2066%20-421%2085%20-840%20237%20-1156%20419%20-306%20176%20-560%20367%20-796%20599%20-82%2079%20-148%20140%20-148%20135z%20m1103%20-1120%20c268%20-152%20640%20-284%201022%20-365%20l90%20-19%20-145%204%20c-233%208%20-478%2062%20-674%20151%20-119%2053%20-312%20179%20-443%20289%20-120%2099%20-129%20114%20-31%2050%2046%20-31%20127%20-80%20181%20-110z%22%20fill=%22%23FFFFFF%22%20/%3E%3Cpath%20d=%22M4633%202142%20c-155%20-124%20-549%20-308%20-844%20-393%20-304%20-87%20-711%20-138%20-1004%20-126%20-446%2020%20-1008%20144%20-1404%20311%20-47%2020%20-86%2034%20-88%2032%20-4%20-4%20182%20-143%20272%20-203%20269%20-180%20605%20-342%20845%20-407%20497%20-135%20982%20-84%201475%20153%20270%20130%20500%20309%20714%20556%20124%20143%20128%20152%2034%2077z%22%20fill=%22%23FFFFFF%22%20/%3E%3C/g%3E%3C/svg%3E" width="30"/>
+     <h1>
+      Admin Portal Lab
+     </h1>
+     <span class="tag">
+      25 families &times; 5 variants
+     </span>
+    </div>
+    <div class="spacer">
+    </div>
+    <button aria-label="Toggle dark mode" aria-pressed="false" class="icon-btn" id="theme-toggle" type="button">
+     <svg aria-hidden="true" class="ic-sun hidden" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+      <circle cx="12" cy="12" r="4">
+      </circle>
+      <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.3 11.3 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4">
+      </path>
+     </svg>
+     <svg aria-hidden="true" class="ic-moon" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z">
+      </path>
+     </svg>
+    </button>
+   </div>
+   <p class="lede">
+    Redesigned, corrected, upgraded template lab for the Nestlancer Operator Console. One locked teal scheme (tokens inlined into each HTML file); every variant is hand-authored and self-contained for offline
+    <code>
+     file://
+    </code>
+    review; content frozen from the repo captures. Preview:
+    <code>
+     python3 -m http.server 8131
+    </code>
+    from the repo root &rarr;
+    <code>
+     /admin-portal-lab/
+    </code>
+    .
+   </p>
+   <!-- F01 section (this run adds/replaces only its own family section) -->
+   <section aria-labelledby="f01-h" class="fam" id="F01-auth-login">
+    <h2 id="f01-h">
+     F01 &middot; Auth &middot; Operator sign-in
+    </h2>
+    <p class="scope">
+     Route
+     <code>
+      /login
+     </code>
+     (logged-out + expired-session landing) &middot; 2 HTML states &middot; 0 screenshots &middot; global fixes C3 C5 C9 C12 C15 C18 C20 &middot; add A11 (expired-session honesty)
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F01-auth-login/V1/index.html">
+      <span class="v">
+       V1 &middot; Creator's Draft
+      </span>
+      <span class="d">
+       pass 4 &mdash; hand-placed: blueprint grid, scribble-circle headline, rotated sticker, offset paper card, product rail
+      </span>
+     </a>
+     <a class="vlink" href="families/F01-auth-login/V2/index.html">
+      <span class="v">
+       V2 &middot; Bento Ops
+      </span>
+      <span class="d">
+       pass 4 &mdash; bento console grid: auth window cell + posture ring, live audit ticker, env stats, latency spark
+      </span>
+     </a>
+     <a class="vlink" href="families/F01-auth-login/V3/index.html">
+      <span class="v">
+       V3 &middot; Aurora Core
+      </span>
+      <span class="d">
+       pass 4 &mdash; glass card over green aurora on dark blue, orbiting logo ring, floating live chips
+      </span>
+     </a>
+     <a class="vlink" href="families/F01-auth-login/V4/index.html">
+      <span class="v">
+       V4 &middot; Editorial Index
+      </span>
+      <span class="d">
+       pass 4 &mdash; magazine spread, upgraded form sheet: offset teal shadow, top bar, focus-within ring
+      </span>
+     </a>
+     <a class="vlink" href="families/F01-auth-login/V5/index.html">
+      <span class="v">
+       V5 &middot; Choreography
+      </span>
+      <span class="d">
+       pass 4 &mdash; green spotlight on dark blue, conic orbit, beat entrance, stars
+      </span>
+     </a>
+    </div>
+   </section>
+   <!-- F02 section: dashboard family added without changing F01 -->
+   <section aria-labelledby="f02-h" class="fam" id="F02-dashboard-command-center">
+    <h2 id="f02-h">
+     F02 &middot; Dashboard &middot; Command center
+    </h2>
+    <p class="scope">
+     Route
+     <code>
+      /dashboard
+     </code>
+     &middot; five offline designs &middot; historical capture: 30 Oct 2026, 13:38 UTC &middot; local previews, not live operations
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F02-dashboard-command-center/V1/index.html">
+      <span class="v">
+       V1 &middot; Northstar
+      </span>
+      <span class="d">
+       Money-first verdict, broad attention strip and balanced operational canvas.
+      </span>
+     </a>
+     <a class="vlink" href="families/F02-dashboard-command-center/V2/index.html">
+      <span class="v">
+       V2 &middot; The Brief
+      </span>
+      <span class="d">
+       Editorial decision note with an asymmetric margin and handover context.
+      </span>
+     </a>
+     <a class="vlink" href="families/F02-dashboard-command-center/V3/index.html">
+      <span class="v">
+       V3 &middot; Queue Spine
+      </span>
+      <span class="d">
+       Keyboard-friendly triage rail with supporting metrics alongside.
+      </span>
+     </a>
+     <a class="vlink" href="families/F02-dashboard-command-center/V4/index.html">
+      <span class="v">
+       V4 &middot; Signal Board
+      </span>
+      <span class="d">
+       Status-first bento, honest service checks and demo-state controls.
+      </span>
+     </a>
+     <a class="vlink" href="families/F02-dashboard-command-center/V5/index.html">
+      <span class="v">
+       V5 &middot; Shift Ledger
+      </span>
+      <span class="d">
+       Dense records-first register with inline row previews.
+      </span>
+     </a>
+    </div>
+   </section>
+   <!-- F03 section: command palette family; F01/F02 sections preserved -->
+   <section aria-labelledby="f03-h" class="fam" id="F03-global-search-command-palette">
+    <h2 id="f03-h">
+     F03 &middot; Global search &middot; Command palette
+    </h2>
+    <p class="scope">
+     34 local commands &middot; 26 captured unique actions + 8 completeness additions &middot; keyboard, recents, historical fixtures, destination handoffs &middot; no production requests
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F03-global-search-command-palette/V1/index.html">
+      <span class="v">
+       V1 &middot; Compass
+      </span>
+      <span class="d">
+       Calm grouped list. Familiar navigation, live filtering and genuinely empty recent history.
+      </span>
+     </a>
+     <a class="vlink" href="families/F03-global-search-command-palette/V2/index.html">
+      <span class="v">
+       V2 &middot; Dispatch
+      </span>
+      <span class="d">
+       Queue-first register with a domain rail for queues, people, money, pages and actions.
+      </span>
+     </a>
+     <a class="vlink" href="families/F03-global-search-command-palette/V3/index.html">
+      <span class="v">
+       V3 &middot; Dossier
+      </span>
+      <span class="d">
+       Split list and destination preview. Inspect context, route and integration reference before jumping.
+      </span>
+     </a>
+     <a class="vlink" href="families/F03-global-search-command-palette/V4/index.html">
+      <span class="v">
+       V4 &middot; Needle
+      </span>
+      <span class="d">
+       Compact launch bar and ranked flat register. Less chrome, shorter path.
+      </span>
+     </a>
+     <a class="vlink" href="families/F03-global-search-command-palette/V5/index.html">
+      <span class="v">
+       V5 &middot; Relay
+      </span>
+      <span class="d">
+       An authored route spine, layered dock and reduced-motion-safe search-to-handoff choreography.
+      </span>
+     </a>
+    </div>
+   </section>
+   <!-- F04: only this family added; earlier family sections unchanged -->
+   <section aria-labelledby="f04-h" class="fam" id="F04-pipelines-stage-hub">
+    <h2 id="f04-h">
+     F04 &middot; Pipelines &middot; Research-led revision 2
+    </h2>
+    <p class="scope">
+     Overview &rarr; worklist &rarr; case context. Seventeen Swagger specs studied; six clearly labelled illustrative cases, next-actor filters, real ordering and safe local preparation. Historical counts remain separate. All five retain stage/trust/consoles/API reference, dark/mobile and full-width collapsible shells.
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F04-pipelines-stage-hub/V1/index.html">
+      <span class="v">
+       V1 &middot; Atlas
+      </span>
+      <span class="d">
+       Operating desk: quiet exception rows and an evidence-first review guide.
+      </span>
+     </a>
+     <a class="vlink" href="families/F04-pipelines-stage-hub/V2/index.html">
+      <span class="v">
+       V2 &middot; Current
+      </span>
+      <span class="d">
+       Handoff board: ownership, related work and dependencies travel with each case.
+      </span>
+     </a>
+     <a class="vlink" href="families/F04-pipelines-stage-hub/V3/index.html">
+      <span class="v">
+       V3 &middot; Fieldguide
+      </span>
+      <span class="d">
+       Daily brief: admin decisions, client dependencies and data blind spots in separate chapters.
+      </span>
+     </a>
+     <a class="vlink" href="families/F04-pipelines-stage-hub/V4/index.html">
+      <span class="v">
+       V4 &middot; Switchboard &middot; Recommended
+      </span>
+      <span class="d">
+       Ops register: semantic work table, condition/actor/age/action at a glance, case review and secondary API dock.
+      </span>
+     </a>
+     <a class="vlink" href="families/F04-pipelines-stage-hub/V5/index.html">
+      <span class="v">
+       V5 &middot; Passage
+      </span>
+      <span class="d">
+       Flow desk: Intake / Delivery / Money &amp; signals lanes; quiet motion, never false animated counts.
+      </span>
+     </a>
+    </div>
+    <p class="scope" style="margin-top:12px">
+     <a href="families/F04-pipelines-stage-hub/docs/revision-2/DELIVERY-REPORT.md">
+      Revision 2 report &amp; fresh QA
+     </a>
+     &middot;
+     <a href="families/F04-pipelines-stage-hub/docs/revision-2/RESEARCH-AND-PLAN.md">
+      Research &amp; workflow study
+     </a>
+     &middot; Historical snapshot &ne; demo cases &ne; live data. No production requests or mutations; F05 remains an honest handoff.
+    </p>
+   </section>
+   <!-- F05 ADDITIVE START -->
+   <section class="fam" id="F05-pipeline-user-project-hubs">
+    <h2>
+     F05 &middot; Pipeline hubs &middot; User + Project
+    </h2>
+    <p class="scope">
+     Research-led 360&deg; workspaces. Both hubs in every design &middot; historical reference evidence, not live data &middot; independent section recovery &middot; source conflicts visible.
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V1/index.html">
+      <span class="v">
+       V1 &middot; Clear context
+      </span>
+      <span class="d">
+       Calm identity rail and native section disclosures. Minimal, source-bound and easy to scan.
+      </span>
+     </a>
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V2/index.html">
+      <span class="v">
+       V2 &middot; Evidence spine
+      </span>
+      <span class="d">
+       Relationship-led chapters with source-kind filtering. Delivery evidence never masquerades as a merged audit stream.
+      </span>
+     </a>
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V3/index.html">
+      <span class="v">
+       V3 &middot; Whole story &starf;
+      </span>
+      <span class="d">
+       Recommended 360&deg; workspace: entity-first header, connected bento modules and contextual record inspection.
+      </span>
+     </a>
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V4/index.html">
+      <span class="v">
+       V4 &middot; Reference ledger
+      </span>
+      <span class="d">
+       Dense inspection desk. Keyboard section tabs, semantic tables and loaded-evidence filter/sort/pagination.
+      </span>
+     </a>
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V5/index.html">
+      <span class="v">
+       V5 &middot; Focus chapters
+      </span>
+      <span class="d">
+       One section at a time. Reversible chapter transitions, side inspector and a static reduced-motion path.
+      </span>
+     </a>
+     <!-- F05 V6 V7 CARDS START -->
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V6/index.html">
+      <span class="v">
+       V6 &middot; Evidence desk &middot; detailed data
+      </span>
+      <span class="d">
+       Record-level inspection desk. Full captured UUIDs, 11 evidenced payment IDs, exact milestone references and a persistent source pane.
+      </span>
+     </a>
+     <a class="vlink" href="families/F05-pipeline-user-project-hubs/V7/index.html">
+      <span class="v">
+       V7 &middot; Client casebook &middot; detailed data
+      </span>
+      <span class="d">
+       Expandable client and project dossiers. All available captured evidence, independent chapters and detailed record sheets.
+      </span>
+     </a>
+     <!-- F05 V6 V7 CARDS END -->
+    </div>
+    <p class="scope" style="margin-top:12px">
+     <a href="families/F05-pipeline-user-project-hubs/docs/DELIVERY-REPORT.md">
+      F05 delivery &amp; verification
+     </a>
+     &middot;
+     <a href="families/F05-pipeline-user-project-hubs/docs/TEMPLATE-RESEARCH.md">
+      Eleven studied references
+     </a>
+     &middot;
+     <a href="families/F05-pipeline-user-project-hubs/docs/API-MAP.md">
+      Scoped read contracts
+     </a>
+     . No production calls, financial/security mutations or fabricated health metrics.
+    </p>
+   </section>
+   <!-- F05 V6 V7 NOTES START -->
+   <p class="scope">
+    <strong>
+     V6/V7 captured-data extension:
+    </strong>
+    <a href="families/F05-pipeline-user-project-hubs/docs/v6-v7/ANALYSIS.md">
+     Detailed five-version analysis
+    </a>
+    &middot;
+    <a href="families/F05-pipeline-user-project-hubs/docs/v6-v7/DATA-AUDIT.md">
+     Data coverage &amp; inventories
+    </a>
+    &middot;
+    <a href="families/F05-pipeline-user-project-hubs/docs/v6-v7/DELIVERY.md">
+     New delivery &amp; QA
+    </a>
+    . Reported totals stay separate; missing records and fields are not invented. V1&ndash;V5 remain unchanged. Self-contained HTML:
+    <a href="families/F05-pipeline-user-project-hubs/V6/V6-complete.html">
+     V6 download
+    </a>
+    &middot;
+    <a href="families/F05-pipeline-user-project-hubs/V7/V7-complete.html">
+     V7 download
+    </a>
+    .
+   </p>
+   <!-- F05 V6 V7 NOTES END -->
+   <!-- F05 ADDITIVE END -->
+   <!-- F06–F10: five research-led variants per family -->
+   <section class="fam" id="F06-contact-inquiries">
+    <h2>
+     F06 &middot; Contact inquiries
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; historical queue and reply view
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F06-contact-inquiries/V1/index.html">
+      <span class="v">
+       V1 &middot; Split triage
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F06-contact-inquiries/V2/index.html">
+      <span class="v">
+       V2 &middot; Conversation desk
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F06-contact-inquiries/V3/index.html">
+      <span class="v">
+       V3 &middot; Card sweep
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F06-contact-inquiries/V4/index.html">
+      <span class="v">
+       V4 &middot; Reference ledger
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F06-contact-inquiries/V5/index.html">
+      <span class="v">
+       V5 &middot; Focus loop
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+    </div>
+   </section>
+   <section class="fam" id="F07-notifications-center">
+    <h2>
+     F07 &middot; Notifications center
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; personal inbox and restricted platform ops
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F07-notifications-center/V1/index.html">
+      <span class="v">
+       V1 &middot; Safe boundary
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F07-notifications-center/V2/index.html">
+      <span class="v">
+       V2 &middot; Separate surfaces
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F07-notifications-center/V3/index.html">
+      <span class="v">
+       V3 &middot; Inbox spine
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F07-notifications-center/V4/index.html">
+      <span class="v">
+       V4 &middot; Dense operations
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+     <a class="vlink" href="families/F07-notifications-center/V5/index.html">
+      <span class="v">
+       V5 &middot; Signal focus
+      </span>
+      <span>
+       Open &rarr;
+      </span>
+     </a>
+    </div>
+   </section>
+   <section class="fam" id="F08-requests-triage">
+    <h2>
+     F08 &middot; Requests triage + details
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; captured capacity summary + clearly labelled illustrative queue cases &middot; V1&ndash;V5 layouts
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F08-requests-triage/V1/index.html">
+      <span class="v">
+       V1 &middot; Operating desk
+      </span>
+      <span class="d">
+       Baseline capacity + filterable table.
+      </span>
+     </a>
+     <a class="vlink" href="families/F08-requests-triage/V2/index.html">
+      <span class="v">
+       V2 &middot; Split triage
+      </span>
+      <span class="d">
+       Queue and contextual request pane.
+      </span>
+     </a>
+     <a class="vlink" href="families/F08-requests-triage/V3/index.html">
+      <span class="v">
+       V3 &middot; Card sweep
+      </span>
+      <span class="d">
+       Card-forward review workset.
+      </span>
+     </a>
+     <a class="vlink" href="families/F08-requests-triage/V4/index.html">
+      <span class="v">
+       V4 &middot; Dense desk
+      </span>
+      <span class="d">
+       Compact scan rhythm for high volume.
+      </span>
+     </a>
+     <a class="vlink" href="families/F08-requests-triage/V5/index.html">
+      <span class="v">
+       V5 &middot; Focus loop
+      </span>
+      <span class="d">
+       Keyboard focus and advance choreography.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F08-requests-triage/docs/DELIVERY-REPORT.md">
+      F08 delivery notes
+     </a>
+     &middot;
+     <a href="families/F08-requests-triage/docs/RESEARCH-AND-PLAN.md">
+      Source research and API scope
+     </a>
+    </p>
+   </section>
+   <section class="fam" id="F09-quotes-list">
+    <h2>
+     F09 &middot; Quotes list
+    </h2>
+    <p class="scope">
+     Five list concepts &middot; captured KPI totals remain historical; rows are illustrative offline fixtures.
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F09-quotes-list/V1/index.html">
+      <span class="v">
+       V1 &middot; Revenue watchtower
+      </span>
+      <span class="d">
+       Baseline table and queue controls.
+      </span>
+     </a>
+     <a class="vlink" href="families/F09-quotes-list/V2/index.html">
+      <span class="v">
+       V2 &middot; Aging queue
+      </span>
+      <span class="d">
+       Age-first follow-up workset.
+      </span>
+     </a>
+     <a class="vlink" href="families/F09-quotes-list/V3/index.html">
+      <span class="v">
+       V3 &middot; Revenue cards
+      </span>
+      <span class="d">
+       Card dossiers for quote-level scanning.
+      </span>
+     </a>
+     <a class="vlink" href="families/F09-quotes-list/V4/index.html">
+      <span class="v">
+       V4 &middot; Ledger
+      </span>
+      <span class="d">
+       Compact register for dense operations.
+      </span>
+     </a>
+     <a class="vlink" href="families/F09-quotes-list/V5/index.html">
+      <span class="v">
+       V5 &middot; Open-next
+      </span>
+      <span class="d">
+       Focused navigation and record handoff.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F09-quotes-list/docs/DELIVERY-REPORT.md">
+      F09 delivery report
+     </a>
+     &middot;
+     <a href="families/F09-quotes-list/docs/DELIVERY-STATUS.md">
+      Source and API notes
+     </a>
+    </p>
+   </section>
+   <section class="fam" id="F10-quote-details-builder">
+    <h2>
+     F10 &middot; Quote details + builder
+    </h2>
+    <p class="scope">
+     Five layouts for scope, pricing/schedule and terms/review &middot; local-only actions.
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F10-quote-details-builder/V1/index.html">
+      <span class="v">
+       V1 &middot; Quote workbench
+      </span>
+      <span class="d">
+       Balanced stepper with persistent total rail.
+      </span>
+     </a>
+     <a class="vlink" href="families/F10-quote-details-builder/V2/index.html">
+      <span class="v">
+       V2 &middot; Stepper spine
+      </span>
+      <span class="d">
+       Step-led editor; totals remain visible.
+      </span>
+     </a>
+     <a class="vlink" href="families/F10-quote-details-builder/V3/index.html">
+      <span class="v">
+       V3 &middot; Ledger first
+      </span>
+      <span class="d">
+       Line-item register anchors the composition.
+      </span>
+     </a>
+     <a class="vlink" href="families/F10-quote-details-builder/V4/index.html">
+      <span class="v">
+       V4 &middot; Compact workbench
+      </span>
+      <span class="d">
+       Dense editing canvas with restrained chrome.
+      </span>
+     </a>
+     <a class="vlink" href="families/F10-quote-details-builder/V5/index.html">
+      <span class="v">
+       V5 &middot; Review choreography
+      </span>
+      <span class="d">
+       Review gate and reduced-motion-safe cues.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F10-quote-details-builder/docs/DELIVERY-REPORT.md">
+      F10 delivery report
+     </a>
+     &middot;
+     <a href="families/F10-quote-details-builder/docs/CONCEPTS.md">
+      Concepts
+     </a>
+     &middot; Margin remains unknown without cost data.
+    </p>
+   </section>
+   <!-- F11 section: projects list family; earlier family sections preserved -->
+   <section aria-labelledby="f11-h" class="fam" id="F11-projects-list">
+    <h2 id="f11-h">
+     F11 &middot; Projects list
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; outage-aware historical list &middot; no production requests
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F11-projects-list/V1/index.html">
+      <span class="v">
+       V1 &middot; Historical list
+      </span>
+      <span class="d">
+       List-led capture with simulated service states.
+      </span>
+     </a>
+     <a class="vlink" href="families/F11-projects-list/V2/index.html">
+      <span class="v">
+       V2 &middot; Status desk
+      </span>
+      <span class="d">
+       Status-first workspace with reference examples.
+      </span>
+     </a>
+     <a class="vlink" href="families/F11-projects-list/V3/index.html">
+      <span class="v">
+       V3 &middot; Project cards
+      </span>
+      <span class="d">
+       Card-led historical reference.
+      </span>
+     </a>
+     <a class="vlink" href="families/F11-projects-list/V4/index.html">
+      <span class="v">
+       V4 &middot; Operations ledger
+      </span>
+      <span class="d">
+       Compact table with status rail.
+      </span>
+     </a>
+     <a class="vlink" href="families/F11-projects-list/V5/index.html">
+      <span class="v">
+       V5 &middot; Recovery path
+      </span>
+      <span class="d">
+       State progression and loading illustration.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F11-projects-list/docs/BASELINE-MAP.md">
+      Baseline map
+     </a>
+     &middot;
+     <a href="families/F11-projects-list/docs/API-MAP.md">
+      API map
+     </a>
+     &middot; Preliminary; research gates remain open.
+    </p>
+   </section>
+   <!-- F12 section: project details / delivery; F01–F11 sections preserved -->
+   <section aria-labelledby="f12-h" class="fam" id="F12-project-details-delivery">
+    <h2 id="f12-h">
+     F12 &middot; Project details + delivery
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; historical delivery evidence &middot; no production mutations
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F12-project-details-delivery/V1/index.html">
+      <span class="v">
+       V1 &middot; Delivery overview
+      </span>
+      <span class="d">
+       Overview with labelled separate-source sections.
+      </span>
+     </a>
+     <a class="vlink" href="families/F12-project-details-delivery/V2/index.html">
+      <span class="v">
+       V2 &middot; Delivery casebook
+      </span>
+      <span class="d">
+       Disclosure-led historical evidence.
+      </span>
+     </a>
+     <a class="vlink" href="families/F12-project-details-delivery/V3/index.html">
+      <span class="v">
+       V3 &middot; Evidence desk
+      </span>
+      <span class="d">
+       Record-separated project evidence.
+      </span>
+     </a>
+     <a class="vlink" href="families/F12-project-details-delivery/V4/index.html">
+      <span class="v">
+       V4 &middot; Delivery console
+      </span>
+      <span class="d">
+       Compact historical delivery workspace.
+      </span>
+     </a>
+     <a class="vlink" href="families/F12-project-details-delivery/V5/index.html">
+      <span class="v">
+       V5 &middot; Delivery journey
+      </span>
+      <span class="d">
+       Chapter-led delivery reference.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F12-project-details-delivery/docs/API-MAP.md">
+      API map
+     </a>
+     &middot; Preliminary; research gates remain open.
+    </p>
+   </section>
+   <!-- F13 section: payments / money ops; earlier family sections preserved -->
+   <section aria-labelledby="f13-h" class="fam" id="F13-payments-money-ops">
+    <h2 id="f13-h">
+     F13 &middot; Payments + money ops
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; captured figures + illustrative ledger &middot; no financial operations
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F13-payments-money-ops/V1/index.html">
+      <span class="v">
+       V1 &middot; Payments overview
+      </span>
+      <span class="d">
+       Captured figures and sample ledger.
+      </span>
+     </a>
+     <a class="vlink" href="families/F13-payments-money-ops/V2/index.html">
+      <span class="v">
+       V2 &middot; Investigation desk
+      </span>
+      <span class="d">
+       Sidebar-led financial reference.
+      </span>
+     </a>
+     <a class="vlink" href="families/F13-payments-money-ops/V3/index.html">
+      <span class="v">
+       V3 &middot; Project ledger
+      </span>
+      <span class="d">
+       Project-card billing reference.
+      </span>
+     </a>
+     <a class="vlink" href="families/F13-payments-money-ops/V4/index.html">
+      <span class="v">
+       V4 &middot; Money console
+      </span>
+      <span class="d">
+       Dense ledger and metric rail.
+      </span>
+     </a>
+     <a class="vlink" href="families/F13-payments-money-ops/V5/index.html">
+      <span class="v">
+       V5 &middot; Review flow
+      </span>
+      <span class="d">
+       Stage-led money reference.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F13-payments-money-ops/docs/API-MAP.md">
+      API map
+     </a>
+     &middot; Preliminary; no financial operation.
+    </p>
+   </section>
+   <!-- F14 section: settlement / legal; earlier family sections preserved -->
+   <section aria-labelledby="f14-h" class="fam" id="F14-settlement-legal">
+    <h2 id="f14-h">
+     F14 &middot; Settlement + legal
+    </h2>
+    <p class="scope">
+     Five offline concepts &middot; account + company-legal forms &middot; local preview only
+    </p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F14-settlement-legal/V1/index.html">
+      <span class="v">
+       V1 &middot; Settings
+      </span>
+      <span class="d">
+       Account and legal profile forms.
+      </span>
+     </a>
+     <a class="vlink" href="families/F14-settlement-legal/V2/index.html">
+      <span class="v">
+       V2 &middot; Record desk
+      </span>
+      <span class="d">
+       Side-by-side record selection and editing.
+      </span>
+     </a>
+     <a class="vlink" href="families/F14-settlement-legal/V3/index.html">
+      <span class="v">
+       V3 &middot; Identity dossier
+      </span>
+      <span class="d">
+       Side-by-side accounts and legal records.
+      </span>
+     </a>
+     <a class="vlink" href="families/F14-settlement-legal/V4/index.html">
+      <span class="v">
+       V4 &middot; Settings workbench
+      </span>
+      <span class="d">
+       Compact editor with reference rail.
+      </span>
+     </a>
+     <a class="vlink" href="families/F14-settlement-legal/V5/index.html">
+      <span class="v">
+       V5 &middot; Review path
+      </span>
+      <span class="d">
+       Local preparation and review.
+      </span>
+     </a>
+    </div>
+    <p class="scope">
+     <a href="families/F14-settlement-legal/docs/DELIVERY-REPORT.md">
+      F14 delivery report
+     </a>
+     &middot;
+     <a href="families/F14-settlement-legal/docs/BASELINE-MAP.md">
+      Baseline map
+     </a>
+     &middot;
+     <a href="families/F14-settlement-legal/docs/API-MAP.md">
+      API map
+     </a>
+     &middot; Preliminary; local preview only.
+    </p>
+   </section>
+   <section class="fam"><h2>F15 · Users directory</h2><p class="scope">Five preliminary offline layouts · 20 captured first-page records · research and accessibility gates remain open.</p><div class="vgrid">
+    <a class="vlink" href="families/F15-users-directory/V1/index.html"><span class="v">V1 · Directory ledger</span><span class="d">Table and batch review</span></a>
+    <a class="vlink" href="families/F15-users-directory/V2/index.html"><span class="v">V2 · Triage rail</span><span class="d">Side filters and workset</span></a>
+    <a class="vlink" href="families/F15-users-directory/V3/index.html"><span class="v">V3 · Identity cards</span><span class="d">Card-reflowed directory</span></a>
+    <a class="vlink" href="families/F15-users-directory/V4/index.html"><span class="v">V4 · Operations register</span><span class="d">Compact table</span></a>
+    <a class="vlink" href="families/F15-users-directory/V5/index.html"><span class="v">V5 · Search first</span><span class="d">Results above context</span></a>
+   </div><p class="scope"><a href="families/F15-users-directory/docs/DELIVERY-REPORT.md">Pilot report</a></p></section>
+   <section class="fam"><h2>F16 · User detail &amp; safety</h2><p class="scope">Five preliminary offline layouts · seven source-specific historical profiles · research and accessibility gates remain open.</p><div class="vgrid">
+    <a class="vlink" href="families/F16-user-details-safety/V1/index.html"><span class="v">V1 · Profile dossier</span><span class="d">Account context and safety previews</span></a>
+    <a class="vlink" href="families/F16-user-details-safety/V2/index.html"><span class="v">V2 · Trust spine</span><span class="d">Identity and safeguards first</span></a>
+    <a class="vlink" href="families/F16-user-details-safety/V3/index.html"><span class="v">V3 · Account chronology</span><span class="d">Activity-led view</span></a>
+    <a class="vlink" href="families/F16-user-details-safety/V4/index.html"><span class="v">V4 · Account workbench</span><span class="d">Compact operational panels</span></a>
+    <a class="vlink" href="families/F16-user-details-safety/V5/index.html"><span class="v">V5 · Review path</span><span class="d">Verify, review and inspect context</span></a>
+   </div><p class="scope"><a href="families/F16-user-details-safety/docs/DELIVERY-REPORT.md">Pilot report</a></p></section>
+   <!-- F17 section: Messages home and inbox · offline family deliverable -->
+   <section aria-labelledby="f17-h" class="fam" id="F17-messages-home">
+    <h2 id="f17-h">F17 · Messages home + inbox · redesigned</h2>
+    <p class="scope">Five offline designs · historical overview and inbox snapshots kept distinct · local creation previews only · no API requests</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F17-messages-home/V1/index.html"><span class="v">V1 · Signal brief</span><span class="d">Paired historical snapshots, key figures and recent captured activity.</span></a>
+     <a class="vlink" href="families/F17-messages-home/V2/index.html"><span class="v">V2 · Queue workbench</span><span class="d">Persistent queue-first workspace with compact source context.</span></a>
+     <a class="vlink" href="families/F17-messages-home/V3/index.html"><span class="v">V3 · Conversation index</span><span class="d">Wide, scan-first index with filter and source scope.</span></a>
+     <a class="vlink" href="families/F17-messages-home/V4/index.html"><span class="v">V4 · Operations ledger</span><span class="d">Dense but disciplined row register for desktop triage.</span></a>
+     <a class="vlink" href="families/F17-messages-home/V5/index.html"><span class="v">V5 · Compose paths</span><span class="d">Direct and group local-preview forms, led by their requirements.</span></a>
+    </div>
+    <p class="scope"><a href="families/F17-messages-home/docs/DELIVERY-REPORT.md">F17 delivery report</a> · <a href="families/F17-messages-home/docs/BASELINE-MAP.md">Baseline map</a> · <a href="families/F17-messages-home/docs/API-MAP.md">API map</a> · <a href="families/F17-messages-home/docs/TEMPLATE-RESEARCH.md">Research</a> · <a href="families/F17-messages-home/docs/CONCEPTS.md">Concepts</a> · Source checks pass; browser verification unperformed.</p>
+   </section>
+   <!-- F18 section: Message thread · offline family deliverable -->
+   <section aria-labelledby="f18-h" class="fam" id="F18-messages-thread">
+    <h2 id="f18-h">F18 · Messages thread · redesigned</h2>
+    <p class="scope">Five offline designs · screenshot-backed Payments ops group and HTML-backed Amit Verma direct thread remain separate · action controls are local previews</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F18-messages-thread/V1/index.html"><span class="v">V1 · Three-pane desk</span><span class="d">Queue, transcript and source context visible together.</span></a>
+     <a class="vlink" href="families/F18-messages-thread/V2/index.html"><span class="v">V2 · Thread reader</span><span class="d">Wide transcript with persistent queue and optional context rail.</span></a>
+     <a class="vlink" href="families/F18-messages-thread/V3/index.html"><span class="v">V3 · Room directory</span><span class="d">Participant/source context precedes the selected transcript.</span></a>
+     <a class="vlink" href="families/F18-messages-thread/V4/index.html"><span class="v">V4 · Message ledger</span><span class="d">Compact chronology with explicit actor/time rhythm.</span></a>
+     <a class="vlink" href="families/F18-messages-thread/V5/index.html"><span class="v">V5 · Conversation folio</span><span class="d">Generous dated narrative with subordinate source context.</span></a>
+    </div>
+    <p class="scope"><a href="families/F18-messages-thread/docs/DELIVERY-REPORT.md">F18 delivery report</a> · <a href="families/F18-messages-thread/docs/BASELINE-MAP.md">Baseline map</a> · <a href="families/F18-messages-thread/docs/API-MAP.md">API map</a> · <a href="families/F18-messages-thread/docs/TEMPLATE-RESEARCH.md">Research</a> · <a href="families/F18-messages-thread/docs/CONCEPTS.md">Concepts</a> · Source checks pass; browser verification unperformed.</p>
+   </section>
+   <!-- F19 section (scoped run: only F19 added) -->
+   <section aria-labelledby="f19-h" class="fam" id="F19-moderation-queue">
+    <h2 id="f19-h">F19 · Moderation queue · source-reconciled</h2>
+    <p class="scope">Five offline designs · default captured empty queue/history · optional demo uses captured message text with synthetic flags · guarded local previews, no production requests</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F19-moderation-queue/V1/index.html"><span class="v">V1 · Queue workspace</span><span class="d">Captured empty default; demo table + evidence pane.</span></a>
+     <a class="vlink" href="families/F19-moderation-queue/V2/index.html"><span class="v">V2 · Context review</span><span class="d">Case rail, bounded captured context and guidance.</span></a>
+     <a class="vlink" href="families/F19-moderation-queue/V3/index.html"><span class="v">V3 · Chat-type triage</span><span class="d">Project/Direct/Group lanes and safe dismissal preparation.</span></a>
+     <a class="vlink" href="families/F19-moderation-queue/V4/index.html"><span class="v">V4 · Decision register</span><span class="d">Dense register with in-place expanded review.</span></a>
+     <a class="vlink" href="families/F19-moderation-queue/V5/index.html"><span class="v">V5 · Focused reader</span><span class="d">Case strip + evidence folio with reduced-motion next-case flow.</span></a>
+    </div>
+    <p class="scope"><a href="families/F19-moderation-queue/docs/DELIVERY-REPORT.md">F19 delivery report</a> · <a href="families/F19-moderation-queue/docs/BASELINE-MAP.md">Baseline map</a> · <a href="families/F19-moderation-queue/docs/API-MAP.md">API map</a> · <a href="families/F19-moderation-queue/docs/TEMPLATE-RESEARCH.md">Research</a> · <a href="families/F19-moderation-queue/docs/CONCEPTS.md">Concepts</a> · <a href="families/F19-moderation-queue/docs/SOURCE-RECONCILIATION.md">Source reconciliation</a> · Revision 2 Playwright/axe/static checks pass; production integration and owner approval unclaimed.</p>
+   </section>
+   <!-- F20 section (scoped run: only F20 added, 2 Nov 2026) -->
+   <section aria-labelledby="f20-h" class="fam" id="f20-analytics-hub">
+    <h2 id="f20-h">F20 · Analytics hub · decision-grade, self-contained</h2>
+    <p class="scope">Five hand-authored designs, each a <b>single self-contained HTML file</b> (no sub-resources: CSS, JS, icon sprite and logo marks inlined) so the full shell — top navbar + sidebar — renders anywhere, including a sandboxed preview. Composition rebuilt from the second research round: exceptions above the numbers → north star + coverage strip → drivers → diagnostic chart → detail table → metric dictionary, with a persistent <b>data-health rail</b> (per-endpoint reachable / failing / not captured). 4 tabs × 4 ranges × CSV on every variant · C10 chart labelling · teal-only ramp (C5) · tie-out honesty: 14 of 18 projects counted, 34/34/34 users unverified, rate denominators printed, response time 0 shown as an absence. No targets, owners or cadences were invented — the slots say “not captured”.</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F20-analytics-hub/V1/index.html"><span class="v">V1 · Calibrated ledger</span><span class="d">Exceptions, north star, driver row, diagnostic — with the data-health rail pinned beside it.</span></a>
+     <a class="vlink" href="families/F20-analytics-hub/V2/index.html"><span class="v">V2 · Signal spine</span><span class="d">One shared time axis; query-value cards carry their own series; breakdown docked in a rail.</span></a>
+     <a class="vlink" href="families/F20-analytics-hub/V3/index.html"><span class="v">V3 · Readout stack</span><span class="d">Tables are the interface; every rate row expands into its computation and endpoint.</span></a>
+     <a class="vlink" href="families/F20-analytics-hub/V4/index.html"><span class="v">V4 · Dense board</span><span class="d">Attention strip, bento KPIs, chart beside the breakdown, collapsible dictionary.</span></a>
+     <a class="vlink" href="families/F20-analytics-hub/V5/index.html"><span class="v">V5 · Choreograph</span><span class="d">Read → evidence → export, with an export receipt that repeats every caveat.</span></a>
+    </div>
+    <p class="scope"><a href="families/F20-analytics-hub/docs/DELIVERY-REPORT.md">F20 delivery report</a> · <a href="families/F20-analytics-hub/docs/BASELINE-MAP.md">Baseline + tie-out audit</a> · <a href="families/F20-analytics-hub/docs/API-MAP.md">API map (full-Swagger sweep)</a> · <a href="families/F20-analytics-hub/docs/TEMPLATE-RESEARCH.md">Research (18 refs, 2 rounds)</a> · <a href="families/F20-analytics-hub/docs/CONCEPTS.md">Concepts</a> · Rework pass: Playwright + axe-core 0 violations across 5 variants × light/dark × tabs × demo states; production integration, metric owners and target values unclaimed.</p>
+   </section>
+   <!-- F21 section (scoped run: only F21 added, 2–3 Nov 2026) -->
+   <section aria-labelledby="f21-h" class="fam" id="f21-content-blog">
+    <h2 id="f21-h">F21 · Content · Blog + Editor · the capture, made safe</h2>
+    <p class="scope">Five hand-authored designs, each a <b>single self-contained HTML file</b> (tokens, base, family CSS, runtime, icon sprite, logo marks and the five captured DOM editor posts inlined) so the full shell renders in a sandboxed preview. Built from the frozen capture: 110 published · 0 drafts · six tabs · the 20-row page 1 · four comments · both empty queues · analytics period + top-10 · taxonomy 4 / 6 / 1 · the editor in Write / Split / Preview with the DOM-canonical post (230 words · 2 min · 105/160). Repairs the captured <b>120-controls-per-page row-action farm</b> (20 one-click red Deletes) into Edit + overflow with confirm → receipt → 10 s local undo; prints the tie-out devices (<i>Scheduled · Archived not counted</i>, <i>90 of 107 views outside the top-10</i>); treats Schedule as an action with a date-time, never a status; shows every endpoint as a documented <code>DEMO</code> contract — no request runs.</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F21-content-blog/V1/index.html"><span class="v">V1 · Ground-truth desk</span><span class="d">Captured hub order — hero, tie-out strip, six tabs, table — with the editor opening in place beneath the desk.</span></a>
+     <a class="vlink" href="families/F21-content-blog/V2/index.html"><span class="v">V2 · Editor spine</span><span class="d">The editor owns the viewport: posts rail · writing surface · settings / SEO / stats column with Schedule and Revisions.</span></a>
+     <a class="vlink" href="families/F21-content-blog/V3/index.html"><span class="v">V3 · Review desk</span><span class="d">Comments first: Pending · Reported · All lanes, context pane, j/k/a/r/s/z triage with confirm, receipt and undo.</span></a>
+     <a class="vlink" href="families/F21-content-blog/V4/index.html"><span class="v">V4 · Dense console</span><span class="d">Compact bento: 4-cell strip, dense table with column chooser and peek drawer, taxonomy + merge + revisions beside it.</span></a>
+     <a class="vlink" href="families/F21-content-blog/V5/index.html"><span class="v">V5 · Publish choreography</span><span class="d">Draft → Review → Schedule → Publish stepper; every step prints its endpoint and receipt; the desk folds beneath.</span></a>
+    </div>
+    <p class="scope"><a href="families/F21-content-blog/docs/DELIVERY-REPORT.md">F21 delivery report</a> · <a href="families/F21-content-blog/docs/BASELINE-MAP.md">Baseline + tie-out audit</a> · <a href="families/F21-content-blog/docs/REPORT-STUDY.md">Report study</a> · <a href="families/F21-content-blog/docs/API-MAP.md">API map (blog spec, 69 paths)</a> · <a href="families/F21-content-blog/docs/TEMPLATE-RESEARCH.md">Research (17 refs)</a> · <a href="families/F21-content-blog/docs/CONCEPTS.md">Concepts</a> · <a href="families/F21-content-blog/docs/fixtures/captured-editor-posts.json">Captured editor fixture</a> · Playwright 70-cell matrix, 107 interaction checks and axe-core 4.14.0 (0 violations) pass; pages are 171–184 KB raw / 46–49 KB gzip (over the 70 KB soft budget, disclosed); production integration, real payloads and the three un-serialised categories remain unclaimed.</p>
+   </section>
+   <!-- F22 scoped run · 3 November 2026 -->
+   <section aria-labelledby="f22-h" class="fam" id="f22-portfolio-studio">
+    <h2 id="f22-h">F22 · Portfolio studio · organization revision 2</h2>
+    <p class="scope">Five reorganized layouts use Items / Categories / Analytics task tabs and a full-window editor with section navigation. They preserve the eight captured case studies, four categories, ordering, editors, preview and engagement. Later DOM metrics (25 views) stay separate from earlier screenshots (11). Every public/destructive change is previewed and confirmed locally; destructive actions offer a 10-second undo. Unknown source fields remain unknown. Offline bundle with family-local CSS/JS/fixtures and locked shared tokens; open through the live server, not as a standalone single-file preview.</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F22-portfolio-studio/V1/index.html"><span class="v">V1 · Collection manager</span><span class="d">One aligned collection; compact counts and a dedicated editing workspace.</span></a>
+     <a class="vlink" href="families/F22-portfolio-studio/V2/index.html"><span class="v">V2 · Case-study library</span><span class="d">Compact responsive title-card grid, without fabricated project covers.</span></a>
+     <a class="vlink" href="families/F22-portfolio-studio/V3/index.html"><span class="v">V3 · Editorial workspace</span><span class="d">Selectable roster beside a broad case-study context and document pane.</span></a>
+     <a class="vlink" href="families/F22-portfolio-studio/V4/index.html"><span class="v">V4 · Operations register</span><span class="d">Dense aligned register with a small inventory and keyboard tool rail.</span></a>
+     <a class="vlink" href="families/F22-portfolio-studio/V5/index.html"><span class="v">V5 · Timeline curator</span><span class="d">One October chapter spine; public sequence with motion-safe entry reveals.</span></a>
+    </div>
+    <p class="scope"><a href="families/F22-portfolio-studio/docs/DELIVERY-REPORT.md">F22 delivery report</a> · <a href="families/F22-portfolio-studio/docs/BASELINE-MAP.md">Source reconciliation</a> · <a href="families/F22-portfolio-studio/docs/API-MAP.md">API map</a> · <a href="families/F22-portfolio-studio/docs/REVISION-2-RESEARCH-AND-PLAN.md">Revision-2 research &amp; plan</a> · <a href="families/F22-portfolio-studio/docs/CONCEPTS.md">Concepts</a> · Local prototype only; production integration and owner approval unclaimed.</p>
+   </section>
+   <!-- F23 scoped run · 3 November 2026 -->
+   <section aria-labelledby="f23-h" class="fam" id="f23-media-library">
+    <h2 id="f23-h">F23 · Media Library · evidence-led run</h2>
+    <p class="scope">Five hand-authored layouts built after Gates S (9 shots / 7 DOM states), R (353-line report + 10 XLSX sheets), A (media.openapi.json · 50 paths / 57 operations) and T (12 opened enterprise-ops / DAM references). All five keep the captured Storage / Quarantine / Analytics tabs, exact microcopy and the locked teal tokens; they differ in information architecture, not colour. Clickable cards open a detail drawer, deletes are previewed + confirmed with a 10-second local undo, quarantine's captured default is the exact empty state, and the un-photographed upload flow is a labelled local staged simulation. No invented thumbnails, 30-day series, folder rows, scan verdicts or bulk tag/move endpoints.</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F23-media-library/V1/index.html"><span class="v">V1 · Ground-truth desk</span><span class="d">Evidence ledger, Browse rail, four-column captured grid, guarded drawer and deletes.</span></a>
+     <a class="vlink" href="families/F23-media-library/V2/index.html"><span class="v">V2 · Grid spine</span><span class="d">Full-width asset wall with a docked master–detail inspector beside it.</span></a>
+     <a class="vlink" href="families/F23-media-library/V3/index.html"><span class="v">V3 · Trust review</span><span class="d">Quarantine trust band leads above the tabs; compact list view and decision rail.</span></a>
+     <a class="vlink" href="families/F23-media-library/V4/index.html"><span class="v">V4 · Dense console</span><span class="d">Borderless status strip, compact 10-row register and a live media-ops rail.</span></a>
+     <a class="vlink" href="families/F23-media-library/V5/index.html"><span class="v">V5 · Choreography</span><span class="d">Visible four-step upload lane, staggered card reveals and a sliding drawer.</span></a>
+    </div>
+    <p class="scope"><a href="families/F23-media-library/docs/DELIVERY-REPORT.md">F23 delivery report</a> · <a href="families/F23-media-library/docs/BASELINE-MAP.md">Baseline + tie-out audit</a> · <a href="families/F23-media-library/docs/REPORT-STUDY.md">Report study</a> · <a href="families/F23-media-library/docs/API-MAP.md">API map (50 paths)</a> · <a href="families/F23-media-library/docs/TEMPLATE-RESEARCH.md">Research (12 refs)</a> · <a href="families/F23-media-library/docs/CONCEPTS.md">Concepts</a> · <a href="families/F23-media-library/docs/GATE-EVIDENCE.md">Printed gate blocks</a> · Simple smoke check passed 5/5 (HTTP 200, card→drawer, theme toggle, 0 JS errors); full width/axe/interaction matrix deferred to the owner's manual review. Pages are ≈115–118 KB raw / ≈31 KB gzip, over the 70 KB soft budget, disclosed.</p>
+   </section>
+   <!-- F24 scoped run · 3 November 2026; earlier family sections preserved -->
+   <section aria-labelledby="f24-h" class="fam" id="f24">
+    <h2 id="f24-h">F24 · System Configuration · guarded machine room</h2>
+    <p class="scope">Five hand-authored designs for Health / Config / Features / Jobs / Templates / Operations. Built after the nine production screenshots, eight skeleton DOM captures, report, detailed Swagger reconciliation and nine primary research reads. All five have a full-width collapsible shell, local permission preview, validated review-before-change workflows, an empty-by-default local ledger, and searchable/grouped known templates with isolated previews. Captured 62 templates is a total, not a 62-record fixture: 11 identities are recoverable; 51 notification identities and 9 email bodies remain unavailable. No production requests, email delivery, cache flush or server audit/ACL outcome is asserted.</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F24-system-config/V1/index.html"><span class="v">V1 · Control desk</span><span class="d">Recommended general-purpose baseline: quiet six-tab desk, captured signals, targeted change review.</span></a>
+     <a class="vlink" href="families/F24-system-config/V2/index.html"><span class="v">V2 · Service atlas</span><span class="d">Persistent captured-health spine beside a fluid inspection workspace; machine context stays visible.</span></a>
+     <a class="vlink" href="families/F24-system-config/V3/index.html"><span class="v">V3 · Change studio</span><span class="d">Config first: guided key index, one record, explicit before/after review and local-ledger rail.</span></a>
+     <a class="vlink" href="families/F24-system-config/V4/index.html"><span class="v">V4 · Operations register</span><span class="d">Dense template/job workset with source coverage, local search/group/order/page and a right inspector.</span></a>
+     <a class="vlink" href="families/F24-system-config/V5/index.html"><span class="v">V5 · Signal flow</span><span class="d">Indexed chapters, captured-signal diagram, finite motion and a full-window split template editor.</span></a>
+    </div>
+    <p class="scope"><a href="families/F24-system-config/index.html">F24 visual review collection</a> · <a href="families/F24-system-config/docs/DELIVERY-REPORT.md">Delivery report</a> · <a href="families/F24-system-config/docs/BASELINE-MAP.md">Baseline</a> · <a href="families/F24-system-config/docs/API-MAP.md">API map</a> · <a href="families/F24-system-config/docs/TEMPLATE-RESEARCH.md">Research</a> · <a href="families/F24-system-config/docs/CONCEPTS.md">Concepts</a> · <a href="families/F24-system-config/docs/GATE-EVIDENCE.md">Gate evidence</a> · Relative-asset offline bundle, not five self-contained files. Verification, measured weight and exclusions are in the delivery report; full62-record source closure and owner approval remain unclaimed.</p>
+   </section>
+   <section aria-labelledby="f25-h" class="fam" id="f25-integrations-audit">
+    <h2 id="f25-h">F25 · Integrations &amp; audit · evidence-led designs</h2>
+    <p class="scope">Five handcrafted layouts. Historical captures and offline simulations only: no server actions, credentials or permissions checks. The three audit tables include overlapping records; API-key lifecycle remains unverified.</p>
+    <div class="vgrid">
+     <a class="vlink" href="families/F25-integrations-audit/V1/index.html"><span class="v">V1 · Signal desk</span><span class="d">Calm registry and captured audit explorer.</span></a>
+     <a class="vlink" href="families/F25-integrations-audit/V2/index.html"><span class="v">V2 · Evidence explorer</span><span class="d">Audit-first query spine and source selector.</span></a>
+     <a class="vlink" href="families/F25-integrations-audit/V3/index.html"><span class="v">V3 · Connections map</span><span class="d">Event-to-endpoint flow with a central draft.</span></a>
+     <a class="vlink" href="families/F25-integrations-audit/V4/index.html"><span class="v">V4 · Trust ledger</span><span class="d">Dense audit register and delivery rail.</span></a>
+     <a class="vlink" href="families/F25-integrations-audit/V5/index.html"><span class="v">V5 · Trace journey</span><span class="d">A chaptered connection-to-evidence flow.</span></a>
+    </div>
+    <p class="scope"><a href="families/F25-integrations-audit/docs/DELIVERY-REPORT.md">Delivery report and limitations</a> · <a href="families/F25-integrations-audit/docs/BASELINE-MAP.md">Baseline</a> · <a href="families/F25-integrations-audit/docs/API-MAP.md">API map</a> · <a href="families/F25-integrations-audit/docs/TEMPLATE-RESEARCH.md">Research</a></p>
+   </section>
+   <!-- other families land here as their prompts run -->
+  </main>
+  <script>
+   (function(){
+  var root=document.documentElement,t=document.getElementById('theme-toggle');
+  function s(){var d=root.classList.contains('dark');t.setAttribute('aria-pressed',String(d));t.querySelector('.ic-sun').classList.toggle('hidden',d);t.querySelector('.ic-moon').classList.toggle('hidden',!d);}
+  t.addEventListener('click',function(){root.classList.toggle('dark');try{localStorage.setItem('nl-theme',root.classList.contains('dark')?'dark':'light')}catch(e){}s();});
+  s();
+})();
+  </script>
+ </body>
+</html>
+
